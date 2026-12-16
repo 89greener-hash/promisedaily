@@ -1,4 +1,4 @@
-const CACHE = 'daily-quote-v1';
+const CACHE = 'daily-quote-v2';
 const SHELL = [
   './',
   './index.html',

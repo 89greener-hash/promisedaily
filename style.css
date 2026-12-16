@@ -7,6 +7,8 @@
   --win-blue: #000080;
   --win-blue-grad: linear-gradient(90deg, #000080, #1084d0);
   --taskbar-h: 40px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 * {
@@ -37,7 +39,8 @@ html, body {
   width: 100%;
   height: 100dvh;
   background: var(--bg-desktop);
-  padding-bottom: var(--taskbar-h);
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--taskbar-h) + var(--safe-bottom));
 }
 
 /* 바탕화면 아이콘 */
@@ -45,7 +48,7 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 18px 14px;
+  padding: 20px 14px;
   width: 105px;
 }
 
@@ -74,15 +77,15 @@ html, body {
   line-height: 1;
 }
 
-/* 윈도우 창 공통 (3D 입체 테두리, 바탕화면 정중앙 배치) */
+/* 윈도우 창 공통 (3D 입체 테두리, 바탕화면 안전영역 정중앙 배치) */
 .win-window {
   position: fixed;
-  top: calc((100dvh - var(--taskbar-h)) / 2);
+  top: calc(var(--safe-top) + (100dvh - var(--safe-top) - var(--taskbar-h) - var(--safe-bottom)) / 2);
   left: 50%;
   transform: translate(-50%, -50%);
   width: calc(100% - 16px);
   max-width: 520px;
-  max-height: calc(100dvh - var(--taskbar-h) - 20px);
+  max-height: calc(100dvh - var(--safe-top) - var(--taskbar-h) - var(--safe-bottom) - 24px);
   display: flex;
   flex-direction: column;
   background: var(--win-gray);
@@ -462,7 +465,7 @@ html, body {
 .start-menu {
   position: fixed;
   left: 4px;
-  bottom: calc(var(--taskbar-h) + 2px);
+  bottom: calc(var(--taskbar-h) + var(--safe-bottom) + 2px);
   width: 215px;
   display: flex;
   background: var(--win-gray);
@@ -521,13 +524,13 @@ html, body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--taskbar-h);
+  height: calc(var(--taskbar-h) + var(--safe-bottom));
   background: var(--win-gray);
   border-top: 2px solid var(--win-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 3px 6px;
+  padding: 3px 6px calc(3px + var(--safe-bottom)) 6px;
   gap: 6px;
   z-index: 30;
 }
