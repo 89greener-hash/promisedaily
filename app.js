@@ -282,6 +282,7 @@ function showAnotherRandom() {
   const picked = pickLeastViewedQuote(state.dailyState.quoteId);
   if (!picked) return;
   state.dailyState.quoteId = picked.id;
+  state.dailyState.confirmed = false;
   saveLocalState();
   syncToCloud('dailyState', state.dailyState);
   renderTodayWindow();
