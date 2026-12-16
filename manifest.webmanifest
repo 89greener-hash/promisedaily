@@ -1,0 +1,25 @@
+{
+  "name": "다짐한줄",
+  "short_name": "다짐한줄",
+  "description": "책을 읽고 찍은 한 문단을 매일 오전 9시에 레트로 윈도우 창으로 복습하는 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#008080",
+  "theme_color": "#000080",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

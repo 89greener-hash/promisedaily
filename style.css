@@ -1,0 +1,585 @@
+:root {
+  --bg-desktop: #008080;
+  --win-gray: #c0c0c0;
+  --win-light: #ffffff;
+  --win-dark: #808080;
+  --win-black: #000000;
+  --win-blue: #000080;
+  --win-blue-grad: linear-gradient(90deg, #000080, #1084d0);
+  --taskbar-h: 40px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-desktop);
+  font-family: "Galmuri11", "Dotum", "돋움", "Gulim", "굴림", sans-serif;
+  font-size: 13px;
+  color: #111;
+  user-select: none;
+  -webkit-font-smoothing: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.desktop {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  background: var(--bg-desktop);
+  padding-bottom: var(--taskbar-h);
+}
+
+/* 바탕화면 아이콘 */
+.desktop-icons {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 14px;
+  width: 105px;
+}
+
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px dotted transparent;
+  padding: 6px 4px;
+  color: #fff;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
+  font-size: 12px;
+  word-break: keep-all;
+}
+
+.desktop-icon:active, .desktop-icon:focus {
+  border-color: #fff;
+  background: rgba(0, 0, 128, 0.45);
+}
+
+.icon-art {
+  font-size: 30px;
+  line-height: 1;
+}
+
+/* 윈도우 창 공통 (3D 입체 테두리, 바탕화면 정중앙 배치) */
+.win-window {
+  position: fixed;
+  top: calc((100dvh - var(--taskbar-h)) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 16px);
+  max-width: 520px;
+  max-height: calc(100dvh - var(--taskbar-h) - 20px);
+  display: flex;
+  flex-direction: column;
+  background: var(--win-gray);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom: 2px solid var(--win-black);
+  box-shadow: inset -1px -1px 0 var(--win-dark), 3px 3px 0 rgba(0, 0, 0, 0.35);
+  z-index: 20;
+}
+
+.win-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--win-blue-grad);
+  color: #fff;
+  padding: 4px 6px;
+  font-weight: bold;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.win-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win-btn-ctrl {
+  width: 22px;
+  height: 20px;
+  background: var(--win-gray);
+  color: #000;
+  font-weight: bold;
+  font-size: 12px;
+  line-height: 1;
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom: 2px solid var(--win-black);
+  cursor: pointer;
+  padding: 0;
+}
+
+.win-btn-ctrl:active {
+  border-top: 2px solid var(--win-black);
+  border-left: 2px solid var(--win-black);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+}
+
+.win-menubar {
+  display: flex;
+  gap: 12px;
+  padding: 3px 8px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--win-dark);
+  flex-shrink: 0;
+}
+
+.win-body {
+  padding: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  flex: 1;
+}
+
+/* 3D 버튼 */
+.win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 12px;
+  background: var(--win-gray);
+  color: #000;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom: 2px solid var(--win-black);
+  box-shadow: inset -1px -1px 0 var(--win-dark);
+}
+
+.win-btn.primary {
+  outline: 1px solid #000;
+}
+
+.win-btn.small {
+  min-height: 26px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.win-btn:active:not(:disabled) {
+  border-top: 2px solid var(--win-black);
+  border-left: 2px solid var(--win-black);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  transform: translate(1px, 1px);
+}
+
+.win-btn:disabled {
+  color: var(--win-dark);
+  cursor: not-allowed;
+}
+
+.win-btn.confirmed-done {
+  background: #dfdfdf;
+  color: #006400;
+  border-top: 2px solid var(--win-black);
+  border-left: 2px solid var(--win-black);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow: none;
+  cursor: default;
+}
+
+/* 오늘의 다짐 메모장 영역 */
+.status-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.topic-tag {
+  background: #000080;
+  color: #fff;
+  padding: 2px 7px;
+  font-weight: bold;
+}
+
+.views-tag {
+  background: #dfdfdf;
+  border: 1px inset var(--win-dark);
+  padding: 2px 7px;
+}
+
+.notepad-area {
+  background: #fff;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  padding: 14px;
+  min-height: 130px;
+  max-height: 240px;
+  overflow-y: auto;
+  user-select: text;
+}
+
+.quote-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: keep-all;
+}
+
+.win-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.confirm-msg {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #dfdfdf;
+  border-top: 2px solid var(--win-dark);
+  border-left: 4px solid #000080;
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  font-size: 12px;
+  color: #000080;
+  font-weight: bold;
+  text-align: left;
+  line-height: 1.45;
+}
+
+/* OCR 문단 터치 영역 */
+.capture-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guide-text {
+  font-size: 12px;
+  color: #222;
+  margin: 8px 0;
+  line-height: 1.45;
+}
+
+.ocr-stage {
+  position: relative;
+  width: 100%;
+  background: #222;
+  border: 2px inset var(--win-dark);
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.ocr-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ocr-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.ocr-box {
+  position: absolute;
+  border: 2px solid #00ff66;
+  background: rgba(0, 255, 102, 0.16);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ocr-box.selected {
+  border: 3px solid #ffcc00;
+  background: rgba(255, 204, 0, 0.32);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.capture-form {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.win-textarea, .win-input, .win-select {
+  width: 100%;
+  background: #fff;
+  color: #000;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 6px;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+}
+
+.topic-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* 보관함 */
+.library-controls {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.lib-stats {
+  font-size: 12px;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+.lib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 55dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+.lib-card {
+  background: #fff;
+  border: 1px solid var(--win-dark);
+  padding: 10px;
+}
+
+.lib-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+
+.lib-card-text {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.lib-card-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* 설정 */
+.win-fieldset {
+  border: 1px solid var(--win-dark);
+  box-shadow: 1px 1px 0 var(--win-light);
+  padding: 8px 10px;
+  margin: 0 0 10px 0;
+}
+
+.win-fieldset legend {
+  font-size: 12px;
+  font-weight: bold;
+  padding: 0 4px;
+}
+
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.small-note {
+  font-size: 11.5px;
+  color: #333;
+  line-height: 1.45;
+  margin: 6px 0;
+}
+
+/* 원본 이미지 모달 */
+.source-preview-wrap {
+  margin-top: 8px;
+}
+
+.source-img {
+  max-width: 100%;
+  max-height: 55dvh;
+  border: 1px solid #000;
+  margin-top: 6px;
+}
+
+.win-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 50;
+}
+
+.modal-win {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* 시작 메뉴 */
+.start-menu {
+  position: fixed;
+  left: 4px;
+  bottom: calc(var(--taskbar-h) + 2px);
+  width: 215px;
+  display: flex;
+  background: var(--win-gray);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom: 2px solid var(--win-black);
+  z-index: 40;
+}
+
+.start-sidebar {
+  width: 26px;
+  background: linear-gradient(180deg, #000080, #1084d0);
+  color: #fff;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: center;
+  padding: 8px 4px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.start-items {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+
+.start-item {
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.start-item:hover, .start-item:active {
+  background: #000080;
+  color: #fff;
+}
+
+.win-hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--win-dark);
+  border-bottom: 1px solid var(--win-light);
+  margin: 4px 0;
+}
+
+/* 하단 작업표시줄 */
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--taskbar-h);
+  background: var(--win-gray);
+  border-top: 2px solid var(--win-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 6px;
+  gap: 6px;
+  z-index: 30;
+}
+
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  font-weight: bold;
+  font-size: 13px;
+  background: var(--win-gray);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom: 2px solid var(--win-black);
+  cursor: pointer;
+}
+
+.taskbar-tabs {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.taskbar-tab {
+  height: 28px;
+  padding: 0 8px;
+  background: #dfdfdf;
+  border: 2px inset var(--win-light);
+  font-size: 12px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.tray {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  font-size: 12px;
+  flex-shrink: 0;
+}

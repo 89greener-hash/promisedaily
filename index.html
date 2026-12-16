@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="다짐한줄">
+  <meta name="theme-color" content="#000080">
+  <title>다짐한줄 - Windows 98 Edition</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="desktop" class="desktop">
+    <!-- 바탕화면 아이콘 영역 -->
+    <div class="desktop-icons">
+      <button class="desktop-icon" data-open="today">
+        <div class="icon-art icon-txt">📄</div>
+        <span>다짐한줄.txt</span>
+      </button>
+      <button class="desktop-icon" data-open="capture">
+        <div class="icon-art icon-cam">📷</div>
+        <span>새_문장_찍기.exe</span>
+      </button>
+      <button class="desktop-icon" data-open="library">
+        <div class="icon-art icon-dir">📁</div>
+        <span>보관함</span>
+      </button>
+      <button class="desktop-icon" data-open="settings">
+        <div class="icon-art icon-cfg">⚙️</div>
+        <span>설정.ini</span>
+      </button>
+    </div>
+
+    <!-- 창 1: 다짐한줄 팝업 -->
+    <section id="win-today" class="win-window hidden" role="dialog" aria-label="다짐한줄">
+      <div class="win-titlebar">
+        <div class="win-title">📄 다짐한줄.txt - 메모장</div>
+        <div class="win-controls">
+          <button class="win-btn-ctrl" data-close="today" aria-label="닫기">✕</button>
+        </div>
+      </div>
+      <div class="win-menubar">
+        <span>파일(F)</span><span>편집(E)</span><span>도움말(H)</span>
+      </div>
+      <div class="win-body">
+        <div id="today-status-bar" class="status-banner">
+          <span id="today-topic-badge" class="topic-tag">주제 없음</span>
+        </div>
+
+        <div id="today-content-box" class="notepad-area">
+          <p id="today-quote-text" class="quote-text">등록된 문장이 없습니다. [새_문장_찍기.exe]로 첫 문장을 등록해 보세요!</p>
+        </div>
+
+        <div id="today-source-wrap" class="source-preview-wrap hidden">
+          <button id="btn-toggle-today-img" class="win-btn small">🖼 원본 사진 보기</button>
+          <img id="today-source-img" class="source-img hidden" alt="원본 필기/책 사진">
+        </div>
+
+        <div class="win-actions">
+          <button id="btn-confirm-today" class="win-btn primary">✔ 확인</button>
+          <button id="btn-next-random" class="win-btn">다음 ▶</button>
+        </div>
+        <div id="today-confirm-msg" class="confirm-msg hidden"></div>
+      </div>
+    </section>
+
+    <!-- 창 2: 새 문장 찍기 (OCR 문단 터치) -->
+    <section id="win-capture" class="win-window hidden" role="dialog" aria-label="새 문장 찍기">
+      <div class="win-titlebar">
+        <div class="win-title">📷 새_문장_찍기.exe</div>
+        <div class="win-controls">
+          <button class="win-btn-ctrl" data-close="capture" aria-label="닫기">✕</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="capture-toolbar">
+          <label class="win-btn primary file-label">
+            📸 사진 찍기 / 불러오기
+            <input id="photo-input" type="file" accept="image/*" hidden>
+          </label>
+          <button id="btn-run-ocr" class="win-btn" disabled>🔍 문단 분석</button>
+        </div>
+
+        <p id="capture-guide" class="guide-text">
+          책이나 노트를 찍으면 문단별로 박스가 표시됩니다.<br>
+          저장할 문단 1개를 터치해 선택하세요. (1개 문단 = 1개 다짐)
+        </p>
+
+        <!-- 이미지 + 문단 터치 오버레이 영역 -->
+        <div id="ocr-canvas-wrap" class="ocr-stage hidden">
+          <img id="ocr-preview-img" alt="촬영된 이미지">
+          <div id="ocr-overlay" class="ocr-overlay"></div>
+        </div>
+
+        <!-- 선택된 텍스트 편집 & 주제 분류 -->
+        <div id="capture-form" class="capture-form hidden">
+          <label class="field-label">선택된 문단 (필요 시 수정 가능)</label>
+          <textarea id="quote-editor" class="win-textarea" rows="4" placeholder="문단을 터치하거나 직접 입력하세요..."></textarea>
+
+          <label class="field-label">주제 분류 (필수)</label>
+          <div class="topic-row">
+            <select id="topic-select" class="win-select"></select>
+            <input id="topic-new-input" class="win-input" type="text" placeholder="새 주제 입력 (예: 데미안)">
+          </div>
+
+          <div class="win-actions">
+            <button id="btn-save-quote" class="win-btn primary">💾 이 다짐 저장하기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 창 3: 보관함 -->
+    <section id="win-library" class="win-window hidden" role="dialog" aria-label="보관함">
+      <div class="win-titlebar">
+        <div class="win-title">📁 보관함 - 탐색기</div>
+        <div class="win-controls">
+          <button class="win-btn-ctrl" data-close="library" aria-label="닫기">✕</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="library-controls">
+          <select id="lib-topic-filter" class="win-select"></select>
+          <input id="lib-search" class="win-input" type="search" placeholder="문장 검색...">
+        </div>
+        <div id="lib-stats" class="lib-stats">총 0개 문장</div>
+        <div id="lib-list" class="lib-list"></div>
+      </div>
+    </section>
+
+    <!-- 창 4: 설정 -->
+    <section id="win-settings" class="win-window hidden" role="dialog" aria-label="설정">
+      <div class="win-titlebar">
+        <div class="win-title">⚙️ 제어판 - 설정.ini</div>
+        <div class="win-controls">
+          <button class="win-btn-ctrl" data-close="settings" aria-label="닫기">✕</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <fieldset class="win-fieldset">
+          <legend>📅 노출 방식 (오전 9시)</legend>
+          <label class="radio-row">
+            <input type="radio" name="exposeMode" value="all" checked>
+            <span>전체 주제에서 랜덤 (조회수 적은 순 우선)</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="exposeMode" value="topic">
+            <span>특정 주제만 집중해서 보기:</span>
+          </label>
+          <select id="settings-focus-topic" class="win-select" style="margin-top:6px;"></select>
+        </fieldset>
+
+        <fieldset class="win-fieldset">
+          <legend>🔔 오전 9시 배지 알림 (PWA)</legend>
+          <p class="small-note">
+            아이폰: 사파리에서 <b>홈 화면에 추가</b> 후 구독하세요.<br>
+            아이폰 설정 &gt; 알림에서 배너/사운드를 끄고 <b>배지만 켜면</b> 팝업 없이 빨간 <b>1</b>자만 뜹니다.
+          </p>
+          <div class="win-actions" style="justify-content:flex-start;">
+            <button id="btn-push-sub" class="win-btn primary">🔔 알림/배지 켜기</button>
+            <button id="btn-push-test" class="win-btn">테스트 배지(1)</button>
+            <button id="btn-reset-today" class="win-btn">🔄 오늘 확인 초기화</button>
+          </div>
+          <div id="push-status" class="small-note">상태: 확인 중...</div>
+        </fieldset>
+
+        <fieldset class="win-fieldset">
+          <legend>🔌 서버 연동 (Cloudflare &amp; Firebase)</legend>
+          <label class="field-label">Worker 주소 (OCR &amp; 푸시)</label>
+          <input id="cfg-worker-url" class="win-input" type="url" placeholder="https://daily-quote.yourname.workers.dev">
+          <label class="field-label">Firebase DB 주소</label>
+          <input id="cfg-fb-url" class="win-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com">
+          <label class="field-label">개인 코드 (Room Key)</label>
+          <input id="cfg-room-code" class="win-input" type="text" placeholder="예: my-secret-2026">
+          <div class="win-actions" style="margin-top:8px;">
+            <button id="btn-save-cfg" class="win-btn primary">💾 설정 저장 &amp; 동기화</button>
+          </div>
+          <p class="small-note">비워두면 현재 기기(로컬) 전용으로 동작합니다.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- 시작 메뉴 팝업 -->
+    <div id="start-menu" class="start-menu hidden">
+      <div class="start-sidebar"><span>다짐한줄 98</span></div>
+      <div class="start-items">
+        <button class="start-item" data-open="today">📄 다짐한줄 열기</button>
+        <button class="start-item" data-open="capture">📷 새 문장 찍기</button>
+        <button class="start-item" data-open="library">📁 보관함</button>
+        <hr class="win-hr">
+        <button class="start-item" data-open="settings">⚙️ 설정</button>
+      </div>
+    </div>
+
+    <!-- 하단 작업표시줄 -->
+    <footer class="taskbar">
+      <button id="btn-start" class="start-btn">
+        <span class="win-logo">⊞</span> 시작
+      </button>
+      <div id="taskbar-tabs" class="taskbar-tabs"></div>
+      <div class="tray">
+        <span id="streak-badge" title="연속 확인 일수">🔥 0일</span>
+        <span id="tray-clock">09:00</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 원본 이미지 모달 -->
+  <div id="img-modal" class="win-modal hidden">
+    <div class="win-window modal-win">
+      <div class="win-titlebar">
+        <div class="win-title">🖼 원본_사진.bmp</div>
+        <button id="btn-close-modal" class="win-btn-ctrl">✕</button>
+      </div>
+      <div class="win-body" style="text-align:center;">
+        <img id="modal-img" class="source-img" alt="원본 사진">
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
