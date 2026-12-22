@@ -468,10 +468,40 @@ function renderSelectedEditors() {
 
 function updateSaveButtonLabel() {
   const btn = $('#btn-save-quote');
+  const mergeBtn = $('#btn-merge-quotes');
+  if (mergeBtn) {
+    if (selectedIndices.length >= 2) mergeBtn.classList.remove('hidden');
+    else mergeBtn.classList.add('hidden');
+  }
   if (!btn) return;
   btn.textContent = selectedIndices.length > 1
     ? `💾 선택한 ${selectedIndices.length}개 다짐 모두 저장하기`
     : '💾 이 다짐 저장하기';
+}
+
+function mergeSelectedParagraphs() {
+  if (selectedIndices.length < 2) return;
+  const picked = selectedIndices.map(i => ocrParagraphs[i]).filter(Boolean);
+  if (picked.length < 2) return;
+
+  const mergedText = picked.map(p => (p.text || '').trim()).filter(Boolean).join('\n');
+  const boxes = picked.map(p => p.box).filter(Boolean);
+  const mergedBox = boxes.length > 0 ? [
+    Math.min(...boxes.map(b => b[0])),
+    Math.min(...boxes.map(b => b[1])),
+    Math.max(...boxes.map(b => b[2])),
+    Math.max(...boxes.map(b => b[3]))
+  ] : [100, 100, 500, 900];
+
+  // 기존 선택된 것들을 제거하고 합쳐진 1개 문단으로 교체
+  const removeSet = new Set(selectedIndices);
+  ocrParagraphs = ocrParagraphs.filter((_, idx) => !removeSet.has(idx));
+  ocrParagraphs.push({ text: mergedText, box: mergedBox });
+  selectedIndices = [ocrParagraphs.length - 1];
+
+  renderOcrBoxes();
+  renderSelectedEditors();
+  updateSaveButtonLabel();
 }
 
 function cropSelectedRegion(box) {
@@ -814,6 +844,7 @@ async function init() {
 
   $('#photo-input').addEventListener('change', e => handlePhotoSelect(e.target.files[0]));
   $('#btn-run-ocr').addEventListener('click', runOCR);
+  $('#btn-merge-quotes').addEventListener('click', mergeSelectedParagraphs);
   $('#btn-save-quote').addEventListener('click', saveNewQuote);
 
   $('#lib-topic-filter').addEventListener('change', renderLibrary);
