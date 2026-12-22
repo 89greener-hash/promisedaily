@@ -87,7 +87,7 @@
 
         <p id="capture-guide" class="guide-text">
           책이나 노트를 찍으면 문단별로 박스가 표시됩니다.<br>
-          저장할 문단 1개를 터치해 선택하세요. (1개 문단 = 1개 다짐)
+          저장할 문단들을 터치해 여러 개 선택할 수 있습니다. (1개 문단 = 1개 다짐)
         </p>
 
         <!-- 이미지 + 문단 터치 오버레이 영역 -->
@@ -98,7 +98,8 @@
 
         <!-- 선택된 텍스트 편집 & 주제 분류 -->
         <div id="capture-form" class="capture-form hidden">
-          <label class="field-label">선택된 문단 (필요 시 수정 가능)</label>
+          <label id="selected-count-label" class="field-label">선택된 문단 (필요 시 수정 가능)</label>
+          <div id="selected-quotes-list" class="selected-quotes-list hidden"></div>
           <textarea id="quote-editor" class="win-textarea" rows="4" placeholder="문단을 터치하거나 직접 입력하세요..."></textarea>
 
           <label class="field-label">주제 분류 (필수)</label>
@@ -141,6 +142,16 @@
         </div>
       </div>
       <div class="win-body">
+        <fieldset class="win-fieldset">
+          <legend>📂 주제(폴더) 관리</legend>
+          <div id="settings-topic-list" class="topic-manage-list"></div>
+          <div class="topic-add-row">
+            <input id="settings-new-topic" class="win-input" type="text" placeholder="새 주제 이름 입력...">
+            <button id="btn-add-topic" class="win-btn">+ 추가</button>
+          </div>
+          <p class="small-note">주제를 삭제해도 저장된 문장은 사라지지 않고 '미분류'로 이동합니다.</p>
+        </fieldset>
+
         <fieldset class="win-fieldset">
           <legend>📅 노출 방식 (오전 9시)</legend>
           <label class="radio-row">

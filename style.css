@@ -323,6 +323,42 @@ html, body {
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
 }
 
+.ocr-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: #000080;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 1px 4px;
+  line-height: 1.2;
+}
+
+.selected-quotes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.selected-quote-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #dfdfdf;
+  padding: 5px;
+  border: 1px solid var(--win-dark);
+}
+
+.selected-quote-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: bold;
+  color: #000080;
+}
+
 .capture-form {
   margin-top: 10px;
   display: flex;
@@ -435,6 +471,40 @@ html, body {
   color: #333;
   line-height: 1.45;
   margin: 6px 0;
+}
+
+.topic-manage-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #dfdfdf;
+  border: 1px solid var(--win-dark);
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+.topic-chip-del {
+  background: var(--win-gray);
+  border: 1px solid #000;
+  color: #800000;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 0 4px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.topic-add-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
 }
 
 /* 원본 이미지 모달 */

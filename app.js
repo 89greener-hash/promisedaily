@@ -45,8 +45,7 @@ let state = loadLocalState();
 let currentWindow = null;
 let capturedImageEl = null;
 let ocrParagraphs = [];
-let selectedParagraphIdx = -1;
-let croppedDataUrl = '';
+let selectedIndices = []; // 복수 선택된 문단 인덱스 목록
 
 const $ = sel => document.querySelector(sel);
 const $$ = sel => document.querySelectorAll(sel);
@@ -318,9 +317,12 @@ function handlePhotoSelect(file) {
         $('#btn-run-ocr').disabled = false;
         $('#capture-form').classList.remove('hidden');
         $('#quote-editor').value = '';
-        croppedDataUrl = '';
-        selectedParagraphIdx = -1;
+        $('#quote-editor').classList.remove('hidden');
+        $('#selected-quotes-list').innerHTML = '';
+        $('#selected-quotes-list').classList.add('hidden');
+        selectedIndices = [];
         ocrParagraphs = [];
+        updateSaveButtonLabel();
       };
       capturedImageEl.src = resizedUrl;
     };
@@ -383,35 +385,97 @@ function renderOcrBoxes() {
     $('#capture-guide').textContent = '인식된 문단이 없습니다. 아래 입력창에 직접 입력해 주세요.';
     return;
   }
-  $('#capture-guide').textContent = `총 ${ocrParagraphs.length}개 문단을 찾았습니다. 저장할 문단 1개를 터치하세요!`;
+  $('#capture-guide').textContent = `총 ${ocrParagraphs.length}개 문단을 찾았습니다. 저장할 문단을 여러 개 터치해 선택하세요!`;
 
   ocrParagraphs.forEach((p, idx) => {
     const [ymin, xmin, ymax, xmax] = p.box || [100, 100, 300, 900];
+    const selOrder = selectedIndices.indexOf(idx);
+    const isSelected = selOrder !== -1;
+
     const boxEl = document.createElement('div');
-    boxEl.className = 'ocr-box' + (idx === selectedParagraphIdx ? ' selected' : '');
+    boxEl.className = 'ocr-box' + (isSelected ? ' selected' : '');
     boxEl.style.top = `${ymin / 10}%`;
     boxEl.style.left = `${xmin / 10}%`;
     boxEl.style.height = `${Math.max(4, (ymax - ymin) / 10)}%`;
     boxEl.style.width = `${Math.max(8, (xmax - xmin) / 10)}%`;
     boxEl.title = p.text;
 
-    boxEl.addEventListener('click', () => selectParagraph(idx));
+    if (isSelected) {
+      const badge = document.createElement('span');
+      badge.className = 'ocr-badge';
+      badge.textContent = `✔ ${selOrder + 1}`;
+      boxEl.appendChild(badge);
+    }
+
+    boxEl.addEventListener('click', () => toggleParagraph(idx));
     overlay.appendChild(boxEl);
   });
 }
 
-function selectParagraph(idx) {
-  selectedParagraphIdx = idx;
-  const p = ocrParagraphs[idx];
-  if (!p) return;
-
-  $('#quote-editor').value = p.text || '';
-  cropSelectedRegion(p.box);
+function toggleParagraph(idx) {
+  const pos = selectedIndices.indexOf(idx);
+  if (pos !== -1) {
+    selectedIndices.splice(pos, 1);
+  } else {
+    selectedIndices.push(idx);
+  }
   renderOcrBoxes();
+  renderSelectedEditors();
+  updateSaveButtonLabel();
+}
+
+function renderSelectedEditors() {
+  const listEl = $('#selected-quotes-list');
+  const singleEditor = $('#quote-editor');
+  const labelEl = $('#selected-count-label');
+
+  if (selectedIndices.length === 0) {
+    listEl.classList.add('hidden');
+    listEl.innerHTML = '';
+    singleEditor.classList.remove('hidden');
+    labelEl.textContent = '선택된 문단 (직접 입력 가능)';
+    return;
+  }
+
+  labelEl.textContent = `선택된 문단 ${selectedIndices.length}개 (필요 시 각각 수정 가능)`;
+  singleEditor.classList.add('hidden');
+  listEl.classList.remove('hidden');
+
+  listEl.innerHTML = selectedIndices.map((pIdx, order) => {
+    const text = (ocrParagraphs[pIdx] && ocrParagraphs[pIdx].text) || '';
+    return `
+      <div class="selected-quote-item">
+        <div class="selected-quote-head">
+          <span>#${order + 1} 다짐</span>
+          <button type="button" class="win-btn small" data-unselect="${pIdx}">해제</button>
+        </div>
+        <textarea class="win-textarea" rows="3" data-edit-idx="${pIdx}">${escapeHtml(text)}</textarea>
+      </div>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('[data-edit-idx]').forEach(ta => {
+    ta.addEventListener('input', () => {
+      const pIdx = Number(ta.dataset.editIdx);
+      if (ocrParagraphs[pIdx]) ocrParagraphs[pIdx].text = ta.value;
+    });
+  });
+
+  listEl.querySelectorAll('[data-unselect]').forEach(btn => {
+    btn.addEventListener('click', () => toggleParagraph(Number(btn.dataset.unselect)));
+  });
+}
+
+function updateSaveButtonLabel() {
+  const btn = $('#btn-save-quote');
+  if (!btn) return;
+  btn.textContent = selectedIndices.length > 1
+    ? `💾 선택한 ${selectedIndices.length}개 다짐 모두 저장하기`
+    : '💾 이 다짐 저장하기';
 }
 
 function cropSelectedRegion(box) {
-  if (!capturedImageEl || !box) return;
+  if (!capturedImageEl || !box) return '';
   const [ymin, xmin, ymax, xmax] = box;
   const w = capturedImageEl.naturalWidth;
   const h = capturedImageEl.naturalHeight;
@@ -421,7 +485,7 @@ function cropSelectedRegion(box) {
   const sw = Math.min(w - sx, Math.ceil(((xmax - xmin) / 1000) * w) + 20);
   const sh = Math.min(h - sy, Math.ceil(((ymax - ymin) / 1000) * h) + 20);
 
-  if (sw <= 0 || sh <= 0) return;
+  if (sw <= 0 || sh <= 0) return '';
   const canvas = document.createElement('canvas');
   const maxCropW = 800;
   const scale = sw > maxCropW ? maxCropW / sw : 1;
@@ -429,40 +493,69 @@ function cropSelectedRegion(box) {
   canvas.height = Math.round(sh * scale);
   const ctx = canvas.getContext('2d');
   ctx.drawImage(capturedImageEl, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-  croppedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+  return canvas.toDataURL('image/jpeg', 0.72);
 }
 
 async function saveNewQuote() {
-  const text = $('#quote-editor').value.trim();
-  if (!text) {
-    alert('저장할 문장 내용을 입력하거나 문단을 선택해 주세요.');
-    return;
-  }
-
   const newTopic = $('#topic-new-input').value.trim();
   const topic = newTopic || $('#topic-select').value || '미분류';
+
+  const itemsToSave = [];
+  if (selectedIndices.length > 0) {
+    selectedIndices.forEach((pIdx, order) => {
+      const p = ocrParagraphs[pIdx];
+      const text = (p && p.text ? p.text : '').trim();
+      if (!text) return;
+      itemsToSave.push({
+        id: 'q_' + (Date.now() + order).toString(36),
+        text,
+        topic,
+        views: 0,
+        createdAt: new Date().toISOString(),
+        lastViewedAt: null,
+        imageDataUrl: cropSelectedRegion(p.box) || (capturedImageEl ? capturedImageEl.src : '')
+      });
+    });
+  } else {
+    const text = $('#quote-editor').value.trim();
+    if (text) {
+      itemsToSave.push({
+        id: 'q_' + Date.now().toString(36),
+        text,
+        topic,
+        views: 0,
+        createdAt: new Date().toISOString(),
+        lastViewedAt: null,
+        imageDataUrl: capturedImageEl ? capturedImageEl.src : ''
+      });
+    }
+  }
+
+  if (itemsToSave.length === 0) {
+    alert('저장할 문장을 선택하거나 입력해 주세요.');
+    return;
+  }
 
   if (newTopic && !state.topics.includes(newTopic)) {
     state.topics.push(newTopic);
   }
 
-  const item = {
-    id: 'q_' + Date.now().toString(36),
-    text,
-    topic,
-    views: 0,
-    createdAt: new Date().toISOString(),
-    lastViewedAt: null,
-    imageDataUrl: croppedDataUrl || (capturedImageEl ? capturedImageEl.src : '')
-  };
-
-  state.quotes.unshift(item);
+  // 최신 항목이 위로 오도록 역순 unshift
+  for (let i = itemsToSave.length - 1; i >= 0; i--) {
+    state.quotes.unshift(itemsToSave[i]);
+  }
   saveLocalState();
   await syncToCloud();
 
   $('#topic-new-input').value = '';
   $('#quote-editor').value = '';
-  alert(`'${topic}' 주제로 저장되었습니다!`);
+  selectedIndices = [];
+  $('#selected-quotes-list').innerHTML = '';
+  $('#selected-quotes-list').classList.add('hidden');
+  $('#quote-editor').classList.remove('hidden');
+  updateSaveButtonLabel();
+
+  alert(`'${topic}' 주제로 ${itemsToSave.length}개의 다짐이 저장되었습니다!`);
   openWindow('library');
 }
 
@@ -526,6 +619,8 @@ function renderLibrary() {
 
 /* ---------- 창 4: 설정 & 웹 푸시 구독 ---------- */
 function renderSettings() {
+  renderSettingsTopics();
+
   const mode = state.config.exposeMode || 'all';
   $$('input[name="exposeMode"]').forEach(r => { r.checked = (r.value === mode); });
 
@@ -538,6 +633,62 @@ function renderSettings() {
   $('#cfg-room-code').value = state.config.roomCode || '';
 
   updatePushStatusText();
+}
+
+function renderSettingsTopics() {
+  const listEl = $('#settings-topic-list');
+  if (!listEl) return;
+  if (state.topics.length === 0) {
+    listEl.innerHTML = '<span class="small-note">등록된 주제가 없습니다.</span>';
+    return;
+  }
+  listEl.innerHTML = state.topics.map(t => `
+    <span class="topic-chip">
+      <span>${escapeHtml(t)}</span>
+      <button type="button" class="topic-chip-del" data-del-topic="${escapeHtml(t)}" aria-label="주제 삭제">✕</button>
+    </span>
+  `).join('');
+
+  listEl.querySelectorAll('[data-del-topic]').forEach(btn => {
+    btn.addEventListener('click', () => deleteTopic(btn.dataset.delTopic));
+  });
+}
+
+async function addTopicFromSettings() {
+  const input = $('#settings-new-topic');
+  const name = (input.value || '').trim();
+  if (!name) return;
+  if (state.topics.includes(name)) {
+    alert('이미 있는 주제입니다.');
+    return;
+  }
+  state.topics.push(name);
+  input.value = '';
+  saveLocalState();
+  await syncToCloud();
+  renderSettings();
+}
+
+async function deleteTopic(topicName) {
+  const usedCount = state.quotes.filter(q => q.topic === topicName).length;
+  const msg = usedCount > 0
+    ? `'${topicName}' 주제를 삭제할까요?\n(이 주제에 들어있는 ${usedCount}개 문장은 삭제되지 않고 '미분류'로 이동합니다.)`
+    : `'${topicName}' 주제를 삭제할까요?`;
+  if (!confirm(msg)) return;
+
+  state.topics = state.topics.filter(t => t !== topicName);
+  if (usedCount > 0) {
+    state.quotes.forEach(q => {
+      if (q.topic === topicName) q.topic = '미분류';
+    });
+  }
+  if (state.config.focusTopic === topicName) {
+    state.config.focusTopic = '';
+    state.config.exposeMode = 'all';
+  }
+  saveLocalState();
+  await syncToCloud();
+  renderSettings();
 }
 
 async function updatePushStatusText() {
@@ -669,6 +820,7 @@ async function init() {
   $('#lib-search').addEventListener('input', renderLibrary);
   $('#btn-close-modal').addEventListener('click', () => $('#img-modal').classList.add('hidden'));
 
+  $('#btn-add-topic').addEventListener('click', addTopicFromSettings);
   $('#btn-push-sub').addEventListener('click', subscribePush);
   $('#btn-push-test').addEventListener('click', testBadgeLocal);
   $('#btn-reset-today').addEventListener('click', async () => {
