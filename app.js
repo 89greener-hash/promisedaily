@@ -357,17 +357,8 @@ async function runOCR() {
       const data = await res.json();
       ocrParagraphs = Array.isArray(data.paragraphs) ? data.paragraphs : [];
     } else {
-      // Worker 미연결 시 로컬 미리보기용 시뮬레이션 문단 박스 생성
-      ocrParagraphs = [
-        {
-          text: '예시 문단 1: Worker 주소를 설정하면 실제 AI가 이 위치의 글자를 읽어줍니다. (지금은 직접 수정해 저장할 수 있습니다)',
-          box: [120, 80, 380, 920]
-        },
-        {
-          text: '예시 문단 2: 원하는 문단 박스를 터치하면 노란색으로 선택되며 아래 입력창에 채워집니다.',
-          box: [430, 80, 720, 920]
-        }
-      ];
+      alert('Worker 주소가 설정되어 있지 않습니다.\n[설정.ini]에서 Worker 주소를 입력하고 [💾 설정 저장]을 눌러주세요.');
+      return;
     }
     renderOcrBoxes();
   } catch (err) {
