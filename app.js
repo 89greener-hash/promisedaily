@@ -343,7 +343,15 @@ async function runOCR() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: capturedImageEl.src })
       });
-      if (!res.ok) throw new Error(`OCR 서버 오류 (${res.status})`);
+      if (!res.ok) {
+        let errDetail = `OCR 서버 오류 (${res.status})`;
+        try {
+          const errJson = await res.json();
+          if (errJson.error) errDetail += `\n${errJson.error}`;
+          if (errJson.detail) errDetail += `\n${errJson.detail}`;
+        } catch (_) {}
+        throw new Error(errDetail);
+      }
       const data = await res.json();
       ocrParagraphs = Array.isArray(data.paragraphs) ? data.paragraphs : [];
     } else {
