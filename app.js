@@ -335,7 +335,7 @@ async function runOCR() {
   if (!capturedImageEl) return;
   const btn = $('#btn-run-ocr');
   btn.disabled = true;
-  btn.textContent = '⏳ 문단 분석 중...';
+  btn.textContent = '⏳ 분석 중...';
 
   try {
     const workerUrl = (state.config.workerUrl || '').replace(/\/+$/, '');
@@ -374,7 +374,7 @@ async function runOCR() {
     alert(`문단 분석에 실패했습니다: ${err.message}\n직접 문장을 입력해 저장할 수 있습니다.`);
   } finally {
     btn.disabled = false;
-    btn.textContent = '🔍 문단 분석';
+    btn.textContent = '🔍 분석';
   }
 }
 
@@ -433,11 +433,11 @@ function renderSelectedEditors() {
     listEl.classList.add('hidden');
     listEl.innerHTML = '';
     singleEditor.classList.remove('hidden');
-    labelEl.textContent = '선택된 문단 (직접 입력 가능)';
+    labelEl.textContent = '문단 입력';
     return;
   }
 
-  labelEl.textContent = `선택된 문단 ${selectedIndices.length}개 (필요 시 각각 수정 가능)`;
+  labelEl.textContent = `선택됨 (${selectedIndices.length}개)`;
   singleEditor.classList.add('hidden');
   listEl.classList.remove('hidden');
 
@@ -475,8 +475,8 @@ function updateSaveButtonLabel() {
   }
   if (!btn) return;
   btn.textContent = selectedIndices.length > 1
-    ? `💾 선택한 ${selectedIndices.length}개 다짐 모두 저장하기`
-    : '💾 이 다짐 저장하기';
+    ? `💾 ${selectedIndices.length}개 저장`
+    : '💾 저장';
 }
 
 function mergeSelectedParagraphs() {
