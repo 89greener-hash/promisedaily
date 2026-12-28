@@ -268,12 +268,20 @@ async function confirmTodayQuote() {
 
     // 앱 아이콘 배지 제거
     if (navigator.clearAppBadge) {
-      try { await navigator.clearAppBadge(); } catch (_) {}
+      try { navigator.clearAppBadge(); } catch (_) {}
     }
 
     saveLocalState();
-    await syncToCloud();
+    renderTodayWindow();
     updateTray();
+
+    // 변경된 dailyState와 해당 quote의 views만 가볍게 동기화 (전체 이미지 재전송 방지)
+    await Promise.all([
+      syncToCloud('dailyState', state.dailyState),
+      syncToCloud(`quotes/${quote.id}/views`, quote.views),
+      syncToCloud(`quotes/${quote.id}/lastViewedAt`, quote.lastViewedAt)
+    ]);
+    return;
   }
   renderTodayWindow();
 }
@@ -284,8 +292,8 @@ function showAnotherRandom() {
   state.dailyState.quoteId = picked.id;
   state.dailyState.confirmed = false;
   saveLocalState();
-  syncToCloud('dailyState', state.dailyState);
   renderTodayWindow();
+  syncToCloud('dailyState', state.dailyState);
 }
 
 /* ---------- 창 2: 새 문장 찍기 & 문단 터치 선택 ---------- */

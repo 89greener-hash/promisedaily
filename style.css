@@ -161,13 +161,14 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 34px;
-  padding: 5px 12px;
+  min-height: 40px;
+  padding: 6px 14px;
   background: var(--win-gray);
   color: #000;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
   border-top: 2px solid var(--win-light);
   border-left: 2px solid var(--win-light);
   border-right: 2px solid var(--win-black);
