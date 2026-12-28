@@ -87,13 +87,22 @@ async function syncFromCloud() {
   const url = fbEndpoint();
   if (!url) return false;
   try {
-    const res = await fetch(url);
+    const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return false;
     const data = await res.json();
     if (data) {
+      const today = getKstDateStr();
+      const localConfirmedToday = state.dailyState.date === today && state.dailyState.confirmed === true;
+
       if (data.quotes) state.quotes = Object.values(data.quotes);
       if (Array.isArray(data.topics)) state.topics = data.topics;
-      if (data.dailyState) state.dailyState = { ...state.dailyState, ...data.dailyState };
+      if (data.dailyState) {
+        state.dailyState = { ...state.dailyState, ...data.dailyState };
+        // 같은 날 로컬에서 이미 확인 완료했는데 서버 반영이 지연된 경우 로컬 상태 보호
+        if (localConfirmedToday && state.dailyState.date === today && !state.dailyState.confirmed) {
+          state.dailyState.confirmed = true;
+        }
+      }
       if (data.exposeMode) state.config.exposeMode = data.exposeMode;
       if (data.focusTopic !== undefined) state.config.focusTopic = data.focusTopic;
       saveLocalState();
