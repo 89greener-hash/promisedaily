@@ -97,10 +97,12 @@ async function syncFromCloud() {
       if (data.quotes) state.quotes = Object.values(data.quotes);
       if (Array.isArray(data.topics)) state.topics = data.topics;
       if (data.dailyState) {
-        state.dailyState = { ...state.dailyState, ...data.dailyState };
-        // 같은 날 로컬에서 이미 확인 완료했는데 서버 반영이 지연된 경우 로컬 상태 보호
+        const serverDaily = data.dailyState;
+        state.dailyState = { ...state.dailyState, ...serverDaily };
+        // 같은 날 로컬에서 이미 확인 완료했으면 서버가 아직 false여도 로컬 완료 상태 유지 및 서버 보정
         if (localConfirmedToday && state.dailyState.date === today && !state.dailyState.confirmed) {
           state.dailyState.confirmed = true;
+          syncToCloud('dailyState', state.dailyState);
         }
       }
       if (data.exposeMode) state.config.exposeMode = data.exposeMode;
@@ -232,7 +234,7 @@ function renderTodayWindow() {
     $('#today-quote-text').textContent = '아직 저장된 문장이 없습니다.\n[새_문장_찍기.exe]를 눌러 첫 문장을 등록해 보세요!';
     btnConfirm.disabled = true;
     sourceWrap.classList.add('hidden');
-    msgEl.classList.add('hidden');
+    msgEl.classList.add('invisible');
     return;
   }
 
@@ -254,12 +256,13 @@ function renderTodayWindow() {
     btnConfirm.textContent = '✔ 완료됨';
     btnConfirm.classList.add('confirmed-done');
     msgEl.textContent = `[SYSTEM] C:\\다짐한줄\\오늘.txt — 확인 처리 완료 (연속 ${state.dailyState.streak}일째 가동 중)`;
-    msgEl.classList.remove('hidden');
+    msgEl.classList.remove('invisible');
   } else {
     titleEl.textContent = '📄 다짐한줄.txt - 메모장';
     btnConfirm.textContent = '✔ 확인';
     btnConfirm.classList.remove('confirmed-done');
-    msgEl.classList.add('hidden');
+    msgEl.textContent = '';
+    msgEl.classList.add('invisible');
   }
 }
 

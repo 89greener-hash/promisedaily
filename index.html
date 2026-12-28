@@ -59,12 +59,13 @@
           <button id="btn-toggle-today-img" class="win-btn small">🖼 원본</button>
           <img id="today-source-img" class="source-img hidden" alt="원본 필기/책 사진">
         </div>
-
+      </div>
+      <div class="win-footer">
         <div class="win-actions">
-          <button id="btn-confirm-today" class="win-btn primary">✔ 확인</button>
-          <button id="btn-next-random" class="win-btn">다음 ▶</button>
+          <button id="btn-confirm-today" type="button" class="win-btn primary confirm-btn">✔ 확인</button>
+          <button id="btn-next-random" type="button" class="win-btn next-btn">다음 ▶</button>
         </div>
-        <div id="today-confirm-msg" class="confirm-msg hidden"></div>
+        <div id="today-confirm-msg" class="confirm-msg invisible"></div>
       </div>
     </section>
 
@@ -136,7 +137,7 @@
     <!-- 창 4: 설정 -->
     <section id="win-settings" class="win-window hidden" role="dialog" aria-label="설정">
       <div class="win-titlebar">
-        <div class="win-title">⚙️ 제어판 - 설정.ini (v13)</div>
+        <div class="win-title">⚙️ 제어판 - 설정.ini (v14)</div>
         <div class="win-controls">
           <button class="win-btn-ctrl" data-close="settings" aria-label="닫기">✕</button>
         </div>

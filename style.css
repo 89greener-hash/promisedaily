@@ -263,11 +263,27 @@ html, body {
   gap: 8px;
   justify-content: flex-end;
   margin-top: 10px;
+  touch-action: manipulation;
+}
+
+.win-footer {
+  padding: 0 10px 10px 10px;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+.win-footer .win-actions {
+  margin-top: 4px;
+}
+
+.confirm-btn, .next-btn {
+  min-width: 96px;
 }
 
 .confirm-msg {
-  margin-top: 10px;
+  margin-top: 8px;
   padding: 8px 10px;
+  min-height: 56px;
   background: #dfdfdf;
   border-top: 2px solid var(--win-dark);
   border-left: 4px solid #000080;
@@ -278,6 +294,12 @@ html, body {
   font-weight: bold;
   text-align: left;
   line-height: 1.45;
+  display: flex;
+  align-items: center;
+}
+
+.confirm-msg.invisible {
+  visibility: hidden;
 }
 
 /* OCR 문단 터치 영역 */
