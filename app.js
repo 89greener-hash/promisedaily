@@ -107,7 +107,7 @@ async function syncFromCloud() {
 
 async function syncToCloud(subPath = '', payload = null) {
   const url = fbEndpoint(subPath);
-  if (!url) return;
+  if (!url) return false;
   try {
     const isRoot = !subPath && payload === null;
     const body = payload !== null ? payload : {
@@ -117,13 +117,19 @@ async function syncToCloud(subPath = '', payload = null) {
       focusTopic: state.config.focusTopic,
       quotes: Object.fromEntries(state.quotes.map(q => [q.id, q]))
     };
-    await fetch(url, {
+    const res = await fetch(url, {
       method: isRoot ? 'PATCH' : 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
+    if (!res.ok) {
+      alert(`Firebase 저장 실패 (${res.status})\n규칙(Rules) 또는 주소를 확인해 주세요.`);
+      return false;
+    }
+    return true;
   } catch (err) {
     console.warn('Cloud sync save failed:', err);
+    return false;
   }
 }
 
