@@ -109,6 +109,7 @@ async function syncToCloud(subPath = '', payload = null) {
   const url = fbEndpoint(subPath);
   if (!url) return;
   try {
+    const isRoot = !subPath && payload === null;
     const body = payload !== null ? payload : {
       topics: state.topics,
       dailyState: state.dailyState,
@@ -117,7 +118,7 @@ async function syncToCloud(subPath = '', payload = null) {
       quotes: Object.fromEntries(state.quotes.map(q => [q.id, q]))
     };
     await fetch(url, {
-      method: 'PUT',
+      method: isRoot ? 'PATCH' : 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
@@ -748,11 +749,13 @@ async function subscribePush() {
     const res = await fetch(`${workerUrl}/vapid-public`);
     if (!res.ok) throw new Error('VAPID 공개키를 가져오지 못했습니다.');
     const { publicKey } = await res.json();
+    const cleanKey = (publicKey || '').trim();
+    if (!cleanKey) throw new Error('Worker에 VAPID_PUBLIC 키가 설정되지 않았습니다.');
 
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey)
+      applicationServerKey: urlBase64ToUint8Array(cleanKey)
     });
 
     const subId = 'sub_' + Math.abs(hashCode(sub.endpoint));
@@ -823,6 +826,14 @@ async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
+
+  // 위젯 등에서 URL 파라미터(?fb=...&code=...&worker=...)로 열린 경우 자동 연동
+  const params = new URLSearchParams(location.search);
+  let cfgChanged = false;
+  if (params.get('fb')) { state.config.fbUrl = params.get('fb'); cfgChanged = true; }
+  if (params.get('code')) { state.config.roomCode = params.get('code'); cfgChanged = true; }
+  if (params.get('worker')) { state.config.workerUrl = params.get('worker'); cfgChanged = true; }
+  if (cfgChanged) saveLocalState();
 
   // 이벤트 바인딩
   $$('[data-open]').forEach(el => el.addEventListener('click', () => openWindow(el.dataset.open)));
