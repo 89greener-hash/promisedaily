@@ -848,6 +848,20 @@ function updateTray() {
   $('#streak-badge').textContent = `🔥 ${state.dailyState.streak || 0}일`;
 }
 
+function addFastTap(el, handler) {
+  if (!el) return;
+  let lastTap = 0;
+  el.addEventListener('touchend', e => {
+    e.preventDefault();
+    lastTap = Date.now();
+    handler(e);
+  }, { passive: false });
+  el.addEventListener('click', e => {
+    if (Date.now() - lastTap < 500) return;
+    handler(e);
+  });
+}
+
 async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -866,8 +880,8 @@ async function init() {
   $$('[data-close]').forEach(el => el.addEventListener('click', () => closeWindow(el.dataset.close)));
 
   $('#btn-start').addEventListener('click', () => $('#start-menu').classList.toggle('hidden'));
-  $('#btn-confirm-today').addEventListener('click', confirmTodayQuote);
-  $('#btn-next-random').addEventListener('click', showAnotherRandom);
+  addFastTap($('#btn-confirm-today'), confirmTodayQuote);
+  addFastTap($('#btn-next-random'), showAnotherRandom);
   $('#btn-toggle-today-img').addEventListener('click', () => $('#today-source-img').classList.toggle('hidden'));
 
   $('#photo-input').addEventListener('change', e => handlePhotoSelect(e.target.files[0]));

@@ -274,10 +274,15 @@ html, body {
 
 .win-footer .win-actions {
   margin-top: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .confirm-btn, .next-btn {
-  min-width: 96px;
+  width: 100%;
+  min-height: 48px;
+  font-size: 14px;
 }
 
 .confirm-msg {
