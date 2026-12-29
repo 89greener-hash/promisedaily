@@ -72,7 +72,18 @@ function loadLocalState() {
 }
 
 function saveLocalState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    // iOS Safari localStorage 용량(약 2.5~5MB) 초과 시 사진(imageDataUrl)을 제외하고 경량 저장
+    try {
+      const slimState = {
+        ...state,
+        quotes: state.quotes.map(q => ({ ...q, imageDataUrl: '' }))
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(slimState));
+    } catch (_) {}
+  }
 }
 
 /* ---------- Firebase Realtime DB 동기화 ---------- */
@@ -289,9 +300,9 @@ async function confirmTodayQuote() {
       try { navigator.clearAppBadge(); } catch (_) {}
     }
 
-    saveLocalState();
     renderTodayWindow();
     updateTray();
+    saveLocalState();
 
     // 변경된 dailyState와 해당 quote의 views만 가볍게 동기화 (전체 이미지 재전송 방지)
     await Promise.all([
@@ -309,8 +320,8 @@ function showAnotherRandom() {
   if (!picked) return;
   state.dailyState.quoteId = picked.id;
   state.dailyState.confirmed = false;
-  saveLocalState();
   renderTodayWindow();
+  saveLocalState();
   syncToCloud('dailyState', state.dailyState);
 }
 

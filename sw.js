@@ -1,9 +1,9 @@
-const CACHE = 'daily-quote-v15';
+const CACHE = 'daily-quote-v16';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=15',
-  './app.js?v=15',
+  './style.css?v=16',
+  './app.js?v=16',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
